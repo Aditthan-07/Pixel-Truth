@@ -89,7 +89,8 @@ window.addEventListener('keydown', (e) => {
 
 async function handleFile(file) {
   const allowed = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-  if (!allowed.includes(file.type)) {
+  const hasAllowedExt = /\.(png|jpe?g|webp|gif)$/i.test(file.name || '');
+  if (!allowed.includes(file.type) && !(file.type === '' && hasAllowedExt)) {
     showError('Unsupported file type. Please upload a PNG, JPG, WEBP, or GIF image.');
     return;
   }
@@ -135,10 +136,19 @@ async function handleFile(file) {
     if (metadataBanner && metadataText) {
       if (data.metadata_forensics?.ai_metadata_detected) {
         metadataBanner.style.display = 'block';
-        metadataText.innerHTML = `⚠️ <strong>Generative AI Signature:</strong> Found tag <code>${data.metadata_forensics.ai_software_tag || 'AI Software'}</code>`;
+        metadataText.textContent = '';
+        const strong = document.createElement('strong');
+        strong.textContent = 'Generative AI Signature:';
+        const code = document.createElement('code');
+        code.textContent = data.metadata_forensics.ai_software_tag || 'AI Software';
+        metadataText.append('⚠️ ', strong, ' Found tag ', code);
       } else if (data.metadata_forensics?.has_camera_data) {
         metadataBanner.style.display = 'block';
-        metadataText.innerHTML = `📷 <strong>Hardware Camera Info:</strong> ${data.metadata_forensics.camera_make || ''} ${data.metadata_forensics.camera_model || ''}`;
+        metadataText.textContent = '';
+        const strong = document.createElement('strong');
+        strong.textContent = 'Hardware Camera Info:';
+        const camera = [data.metadata_forensics.camera_make, data.metadata_forensics.camera_model].filter(Boolean).join(' ');
+        metadataText.append('📷 ', strong, ` ${camera}`);
       } else {
         metadataBanner.style.display = 'none';
       }
