@@ -37,6 +37,7 @@ Examples:
         sys.exit(1)
 
     from model.detector import predict, _models
+    ai_labels = {"AI Generated", "AI-Generated"}
 
     # Batch directory processing
     if args.batch:
@@ -71,7 +72,7 @@ Examples:
             try:
                 img = Image.open(img_path).convert('RGB')
                 lbl, conf = predict(img)
-                if lbl == "AI-Generated":
+                if lbl in ai_labels:
                     ai_count += 1
                 else:
                     real_count += 1
@@ -81,7 +82,7 @@ Examples:
                     "confidence": conf
                 })
                 if not args.json:
-                    badge = "[AI]" if lbl == "AI-Generated" else "[REAL]"
+                    badge = "[AI]" if lbl in ai_labels else "[REAL]"
                     print(f"  {badge:6} {os.path.basename(img_path):<30} {conf:.2f}%")
             except Exception as err:
                 results.append({
@@ -163,7 +164,7 @@ Examples:
         }
         print(json.dumps(result, indent=2))
     else:
-        badge = "[AI GENERATED]" if label == "AI-Generated" else "[REAL IMAGE]"
+        badge = "[AI GENERATED]" if label in ai_labels else "[REAL IMAGE]"
         print("=" * 45)
         print(f"  Verdict    : {badge} {label}")
         print(f"  Confidence : {confidence:.2f}%")

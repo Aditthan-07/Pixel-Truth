@@ -13,11 +13,11 @@ class PredictionResult:
 
     @property
     def is_ai(self) -> bool:
-        return self.label == 'AI-Generated'
+        return self.label in ('AI-Generated', 'AI Generated')
 
     @property
     def is_real(self) -> bool:
-        return self.label == 'Real-Image' or self.label == 'Real Image'
+        return self.label in ('Real-Image', 'Real Image')
 
     def to_dict(self) -> dict:
         data = {
