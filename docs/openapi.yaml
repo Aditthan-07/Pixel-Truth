@@ -11,6 +11,18 @@ servers:
     description: Local development server
 
 paths:
+  /api/health:
+    get:
+      summary: Service Health Check (Alias)
+      description: Alias for /health returning service status and model load state.
+      responses:
+        '200':
+          description: Service is healthy and operational.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
   /health:
     get:
       summary: Service Health Check
@@ -21,17 +33,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: healthy
-                  service:
-                    type: string
-                    example: PixelTruth AI Image Detector
-                  models_loaded:
-                    type: boolean
-                    example: true
+                $ref: '#/components/schemas/HealthResponse'
 
   /predict:
     post:
@@ -60,20 +62,20 @@ paths:
                 properties:
                   label:
                     type: string
-                    enum: [AI-Generated, Real-Image]
-                    example: AI-Generated
+                    enum: [AI Generated, Real Image]
+                    example: AI Generated
                   confidence:
                     type: number
                     format: float
                     example: 89.42
                   gradcam_image:
                     type: string
-                    description: Base64-encoded PNG image with saliency heatmap overlay.
-                    example: data:image/png;base64,iVBORw0KGgo...
+                    description: Base64-encoded PNG image with saliency heatmap overlay (empty string if models are unloaded).
+                    example: iVBORw0KGgo...
                   original_image:
                     type: string
-                    description: Base64-encoded PNG representation of the input image.
-                    example: data:image/png;base64,iVBORw0KGgo...
+                    description: Base64-encoded PNG representation of the sanitized input image.
+                    example: iVBORw0KGgo...
                   metadata_forensics:
                     type: object
                     description: Extracted camera hardware and generative prompt metadata.
@@ -166,3 +168,18 @@ paths:
           description: Missing file or invalid format.
         '500':
           description: Parsing error.
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: healthy
+        service:
+          type: string
+          example: PixelTruth AI Image Detector
+        models_loaded:
+          type: boolean
+          example: true
