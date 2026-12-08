@@ -27,6 +27,6 @@ jobs:
     - name: Run Flake8 Linter
       run: |
         # stop the build if there are Python syntax errors or undefined names
-        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 . --exclude=.git,.venv,venv,__pycache__,node_modules --count --select=E9,F63,F7,F82 --show-source --statistics
         # exit-zero treats all formatting warnings with 127 char width
-        flake8 . --count --exit-zero --max-complexity=15 --max-line-length=127 --statistics
+        flake8 . --exclude=.git,.venv,venv,__pycache__,node_modules --count --exit-zero --max-complexity=15 --max-line-length=127 --statistics
