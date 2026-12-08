@@ -70,5 +70,22 @@ class TestPixelTruthAPI(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('No image file provided', response.get_json().get('error', ''))
 
+    def test_api_health_alias(self):
+        response = self.client.get('/api/health')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json().get('status'), 'healthy')
+
+    def test_inspect_metadata_empty_filename(self):
+        data = {'image': (io.BytesIO(b'dummy'), '')}
+        response = self.client.post('/inspect/metadata', data=data, content_type='multipart/form-data')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('No file selected', response.get_json().get('error', ''))
+
+    def test_inspect_metadata_unsupported_extension(self):
+        data = {'image': (io.BytesIO(b'dummy'), 'doc.txt')}
+        response = self.client.post('/inspect/metadata', data=data, content_type='multipart/form-data')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Unsupported file type', response.get_json().get('error', ''))
+
 if __name__ == '__main__':
     unittest.main()

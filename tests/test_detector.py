@@ -93,5 +93,23 @@ class TestPixelTruthFusion(unittest.TestCase):
         self.assertEqual(img.size, (224, 224))
         self.assertEqual(img.mode, 'RGB')
 
+    def test_detector_predict_and_empty_guard(self):
+        from unittest.mock import patch
+        import model.detector as detector_mod
+
+        img = Image.new('RGB', (16, 16), color='blue')
+        with patch.object(detector_mod, 'load_models'), patch.dict(detector_mod._models, {}, clear=True):
+            with self.assertRaises(RuntimeError):
+                detector_mod.predict(img)
+
+        fake_models = {
+            'm1': lambda _img: [{'label': 'artificial', 'score': 0.9}],
+            'm2': lambda _img: [{'label': 'ai', 'score': 0.8}],
+        }
+        with patch.object(detector_mod, 'load_models'), patch.dict(detector_mod._models, fake_models, clear=True):
+            label, conf = detector_mod.predict(img)
+        self.assertEqual(label, 'AI Generated')
+        self.assertAlmostEqual(conf, 85.0, places=2)
+
 if __name__ == '__main__':
     unittest.main()

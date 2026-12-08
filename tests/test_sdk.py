@@ -15,6 +15,15 @@ class TestPixelTruthSDK(unittest.TestCase):
         self.assertFalse(res.is_ai)
         self.assertTrue(res.is_real)
 
+    def test_prediction_result_spaced_labels(self):
+        ai_res = PredictionResult(label='AI Generated', confidence=90.0)
+        self.assertTrue(ai_res.is_ai)
+        self.assertFalse(ai_res.is_real)
+
+        real_res = PredictionResult(label='Real Image', confidence=92.0)
+        self.assertFalse(real_res.is_ai)
+        self.assertTrue(real_res.is_real)
+
     def test_prediction_result_with_forensics(self):
         meta = {'ai_metadata_detected': True, 'camera_make': None}
         freq = {'high_freq_energy_ratio': 0.1234}
