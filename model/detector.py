@@ -46,6 +46,8 @@ def predict(image: Image.Image):
                     real_votes += 1
 
     n = len(_models)
+    if n == 0:
+        raise RuntimeError("No detection models are loaded")
     avg_ai = ai_total / n
     avg_real = real_total / n
 
