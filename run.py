@@ -3,8 +3,9 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 from backend.app import app
+from backend.config import Config
 
 if __name__ == '__main__':
     print("Starting PixelTruth - AI Image Detector...")
-    print("Open http://localhost:5000 in your browser")
-    app.run(debug=False, port=5000, use_reloader=False)
+    print(f"Open http://localhost:{Config.PORT} in your browser")
+    app.run(host=Config.HOST, port=Config.PORT, debug=Config.DEBUG, use_reloader=False)

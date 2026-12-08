@@ -31,6 +31,7 @@ def set_security_headers(response):
     return response
 
 @app.route('/health', methods=['GET'])
+@app.route('/api/health', methods=['GET'])
 def health():
     return jsonify({
         'status': 'healthy',
@@ -46,17 +47,26 @@ def index():
 def static_files(filename):
     return send_from_directory('../frontend', filename)
 
-@app.route('/predict', methods=['POST'])
-def predict_route():
-    if 'image' not in request.files:
-        return jsonify({'error': 'No image file provided'}), 400
+def _extract_validated_upload(req):
+    """Validate multipart image upload and return (file, error_response_tuple)."""
+    if 'image' not in req.files:
+        return None, (jsonify({'error': 'No image file provided'}), 400)
 
-    file = request.files['image']
+    file = req.files['image']
     if file.filename == '':
-        return jsonify({'error': 'No file selected'}), 400
+        return None, (jsonify({'error': 'No file selected'}), 400)
 
     if not is_allowed_extension(file.filename, Config.ALLOWED_EXTENSIONS):
-        return jsonify({'error': 'Unsupported file type. Use PNG, JPG, WEBP, or GIF'}), 400
+        return None, (jsonify({'error': 'Unsupported file type. Use PNG, JPG, WEBP, or GIF'}), 400)
+
+    return file, None
+
+
+@app.route('/predict', methods=['POST'])
+def predict_route():
+    file, err = _extract_validated_upload(request)
+    if err is not None:
+        return err
 
     try:
         raw_bytes = file.read()
@@ -68,7 +78,7 @@ def predict_route():
         model_pipeline = next(iter(_models.values())) if _models else None
         if model_pipeline:
             from backend.gradcam import generate_gradcam
-            gradcam_b64 = generate_gradcam(image, model_pipeline)
+            gradcam_b64 = generate_gradcam(image, model_pipeline, alpha=Config.GRADCAM_ALPHA)
         else:
             gradcam_b64 = ""
 
@@ -89,15 +99,9 @@ def predict_route():
 
 @app.route('/inspect/metadata', methods=['POST'])
 def inspect_metadata_route():
-    if 'image' not in request.files:
-        return jsonify({'error': 'No image file provided'}), 400
-
-    file = request.files['image']
-    if file.filename == '':
-        return jsonify({'error': 'No file selected'}), 400
-
-    if not is_allowed_extension(file.filename, Config.ALLOWED_EXTENSIONS):
-        return jsonify({'error': 'Unsupported file type. Use PNG, JPG, WEBP, or GIF'}), 400
+    file, err = _extract_validated_upload(request)
+    if err is not None:
+        return err
 
     try:
         raw_bytes = file.read()
