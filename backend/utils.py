@@ -8,7 +8,8 @@ def is_allowed_extension(filename: str, allowed: set = None) -> bool:
     if not filename or '.' not in filename:
         return False
     ext = filename.rsplit('.', 1)[-1].lower()
-    target_allowed = allowed if allowed is not None else ALLOWED_EXTENSIONS
+    raw_allowed = allowed if allowed is not None else ALLOWED_EXTENSIONS
+    target_allowed = {str(item).lstrip('.').lower() for item in raw_allowed}
     return ext in target_allowed
 
 def sanitize_and_prepare_image(image_bytes: bytes, max_dim: int = 4096) -> Image.Image:
@@ -16,6 +17,11 @@ def sanitize_and_prepare_image(image_bytes: bytes, max_dim: int = 4096) -> Image
     Validates, strips unsafe metadata/EXIF, and normalizes image to RGB.
     Safely downsizes if dimensions exceed max_dim to avoid memory exhaustion.
     """
+    if not image_bytes:
+        raise ValueError("image_bytes must be non-empty.")
+    if max_dim <= 0:
+        raise ValueError("max_dim must be positive.")
+
     stream = io.BytesIO(image_bytes)
     with Image.open(stream) as img:
         img.verify()
