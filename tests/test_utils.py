@@ -14,6 +14,17 @@ class TestBackendUtils(unittest.TestCase):
         self.assertFalse(is_allowed_extension('malware.exe'))
         self.assertFalse(is_allowed_extension('no_extension'))
         self.assertFalse(is_allowed_extension(''))
+        self.assertTrue(is_allowed_extension('scan.BMP', allowed={'.bmp', 'tiff'}))
+
+    def test_sanitize_and_prepare_image_guards(self):
+        with self.assertRaises(ValueError):
+            sanitize_and_prepare_image(b'')
+        arr = np.zeros((20, 20, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        buf = io.BytesIO()
+        img.save(buf, format='PNG')
+        with self.assertRaises(ValueError):
+            sanitize_and_prepare_image(buf.getvalue(), max_dim=0)
 
     def test_sanitize_and_prepare_image_valid(self):
         arr = np.zeros((100, 100, 3), dtype=np.uint8)
