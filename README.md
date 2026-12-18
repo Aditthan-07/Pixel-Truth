@@ -240,7 +240,7 @@ Body: image=<file>
 }
 ```
 
-**Supported formats:** PNG, JPG, JPEG, WEBP, GIF
+**Supported formats:** PNG, JPG, JPEG, WEBP, GIF *(normalized cleanly in `backend/utils.py` with positive dimension and empty-payload guards)*
 
 ---
 
